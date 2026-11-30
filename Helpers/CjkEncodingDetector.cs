@@ -378,8 +378,8 @@ namespace OpenccNetLibGui.Helpers
 
             var candidates = new[]
             {
-                new LegacyCandidate(EncodingKind.Big5, ProbeBig5(data, offset, sampleCount)),
-                new LegacyCandidate(EncodingKind.Gb18030, ProbeGb18030(data, offset, sampleCount)),
+                new LegacyCandidate(EncodingKind.Big5, ProbeBig5(data, offset, sampleCount, sampleCount < count)),
+                new LegacyCandidate(EncodingKind.Gb18030, ProbeGb18030(data, offset, sampleCount, sampleCount < count)),
                 new LegacyCandidate(EncodingKind.ShiftJis,
                     ProbeShiftJis(data, offset, sampleCount, sampleCount < count))
             };
@@ -423,7 +423,7 @@ namespace OpenccNetLibGui.Helpers
             public float Confidence { get; }
         }
 
-        private static float ProbeBig5(byte[] data, int offset, int count)
+        private static float ProbeBig5(byte[] data, int offset, int count, bool sampleClipped)
         {
             var stateMachine = new CodingStateMachine(
                 Big5ClassTable,
@@ -437,12 +437,12 @@ namespace OpenccNetLibGui.Helpers
                 0.75F,
                 GetBig5Order);
 
-            return FeedProber(data, offset, count, stateMachine, distribution)
+            return FeedProber(data, offset, count, sampleClipped, stateMachine, distribution).HasValue
                 ? distribution.GetConfidence()
                 : 0.01F;
         }
 
-        private static float ProbeGb18030(byte[] data, int offset, int count)
+        private static float ProbeGb18030(byte[] data, int offset, int count, bool sampleClipped)
         {
             var stateMachine = new CodingStateMachine(
                 Gb18030ClassTable,
@@ -456,7 +456,8 @@ namespace OpenccNetLibGui.Helpers
                 0.90F,
                 GetGb2312Order);
 
-            return FeedProber(data, offset, count, stateMachine, distribution)
+            // Four-byte signatures do not change the existing distribution score.
+            return FeedProber(data, offset, count, sampleClipped, stateMachine, distribution).HasValue
                 ? distribution.GetConfidence()
                 : 0.01F;
         }
@@ -584,24 +585,39 @@ namespace OpenccNetLibGui.Helpers
             }
         }
 
-        private static bool FeedProber(
+        private static int? FeedProber(
             byte[] data,
             int offset,
             int count,
+            bool sampleClipped,
             CodingStateMachine stateMachine,
             DistributionAnalysis distribution)
         {
             var end = offset + count;
+            var fourByteSignatures = 0;
 
             for (var i = offset; i < end; i++)
             {
                 var state = stateMachine.NextState(data[i]);
 
                 if (state == StateError)
-                    return false;
+                    return null;
 
+                // Only the GB18030 table reaches StateItsMe, after a four-byte sequence.
                 if (state == StateItsMe)
-                    break;
+                {
+                    var pointer = (data[i - 3] - 0x81) * 12_600
+                                  + (data[i - 2] - 0x30) * 1_260
+                                  + (data[i - 1] - 0x81) * 10
+                                  + (data[i] - 0x30);
+                    // The byte pattern also matches unassigned pointers.
+                    if (pointer is not (<= 39_419 or (>= 189_000 and <= 1_237_575)))
+                        return null;
+
+                    fourByteSignatures++;
+                    stateMachine.Reset();
+                    continue;
+                }
 
                 if (state != StateStart) continue;
                 var charLen = stateMachine.CurrentCharLen;
@@ -612,7 +628,7 @@ namespace OpenccNetLibGui.Helpers
                     distribution.HandleOneChar(data[i - 1], data[i]);
             }
 
-            return true;
+            return sampleClipped || stateMachine.CurrentState == StateStart ? fourByteSignatures : null;
         }
 
         private delegate int OrderGetter(byte first, byte second);
@@ -730,7 +746,14 @@ namespace OpenccNetLibGui.Helpers
                 _charLenTable = charLenTable;
             }
 
+            public int CurrentState => _currentState;
             public int CurrentCharLen { get; private set; }
+
+            public void Reset()
+            {
+                _currentState = StateStart;
+                CurrentCharLen = 0;
+            }
 
             public int NextState(byte value)
             {
