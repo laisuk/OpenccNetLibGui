@@ -7,7 +7,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.8.0] - Unreleased
+## [1.8.0] - 2026-12-12
 
 ### Added
 
@@ -24,14 +24,16 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 - Improved source-text character counting by using the document's maintained text length directly.
 - UI: Added an accent-styled active dictionary badge to the Dictionary Generation header for at-a-glance dictionary
   state.
-- Trimmed UI display for current open long filename.
+- Shortened long open filenames in the middle so their extensions remain visible.
+- Updated core converter `OpenccNetLib` to v1.8.0.
 
 ### Fixed
 
 - Fixed a UI hang when reloading large UTF-8 text files with an incompatible UTF-16 LE/BE encoding. Pathologically long
   decoded lines are now rejected before reaching AvaloniaEdit, preventing excessive visual-line layout work and memory
   usage.
-- Fixed manual encoding reload status reporting to reflect the actual encoding selected after BOM detection.
+- Fixed manual encoding reload to recognize UTF-32 LE BOMs even when UTF-16 LE is selected. The status reports the
+  encoding used to decode the file.
 - Fixed BOM-less UTF-16 detection for text that also passes ASCII or UTF-8 validation.
 - Legacy CJK detection now stops probing an encoding as soon as its state machine rejects the byte sequence.
 - Fixed Shift-JIS auto-detection for text containing assigned Windows code page 932 extension pairs.
@@ -41,7 +43,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.7.0] - 2026-09-18
+## [1.7.0] - 2026-09-18
 
 ### Added
 
@@ -102,7 +104,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.6.2] - 2026-08-15
+## [1.6.2] - 2026-08-15
 
 ### Added
 
@@ -185,7 +187,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.6.1] - 2026-07-15
+## [1.6.1] - 2026-07-15
 
 ### Changed
 
@@ -207,7 +209,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.6.0] - 2026-06-20
+## [1.6.0] - 2026-06-20
 
 ### Changed
 
@@ -217,7 +219,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.5.1] - 2026-05-25
+## [1.5.1] - 2026-05-25
 
 ### Changed
 
@@ -229,7 +231,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.5.0] - 2026-05-07
+## [1.5.0] - 2026-05-07
 
 ### Changed
 
@@ -241,7 +243,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.4.2] – 2026-04-08
+## [1.4.2] – 2026-04-08
 
 ### Added
 
@@ -261,7 +263,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.4.1] – 2026-01-30
+## [1.4.1] – 2026-01-30
 
 ### Changed
 
@@ -271,7 +273,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.4.0] – 2026-01-07
+## [1.4.0] – 2026-01-07
 
 ### Added
 
@@ -384,7 +386,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.3.2] - 2025-12-07
+## [1.3.2] - 2025-12-07
 
 ### Added
 
@@ -447,7 +449,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.3.1] - 2025-11-20
+## [1.3.1] - 2025-11-20
 
 ### Added
 
@@ -501,7 +503,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.3.0] - 2025-10-21
+## [1.3.0] - 2025-10-21
 
 ### Added
 
@@ -518,7 +520,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.2.0] 2025-10.01
+## [1.2.0] 2025-10.01
 
 ### Added
 
@@ -539,13 +541,13 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.1.0] - 2025-08-18
+## [1.1.0] - 2025-08-18
 
 ### Changed
 
 - Update OpenccNetLib to v1.1.0
 
-## \[1.0.3] - 2025-07-29
+## [1.0.3] - 2025-07-29
 
 ### Added
 
@@ -557,7 +559,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.0.2.1] - 2025-07-09
+## [1.0.2.1] - 2025-07-09
 
 ### Fixed
 
@@ -566,7 +568,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.0.2] - 2025-07-09
+## [1.0.2] - 2025-07-09
 
 ### Changed
 
@@ -580,7 +582,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.0.1] – 2025-06-25
+## [1.0.1] – 2025-06-25
 
 ### Added
 
@@ -598,7 +600,7 @@ the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
 ---
 
-## \[1.0.0] – 2025-06-18
+## [1.0.0] – 2025-06-18
 
 ### Added
 

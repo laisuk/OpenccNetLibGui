@@ -64,6 +64,27 @@ internal static class FileOpenViewModel
         };
     }
 
+    internal static async Task<(string Text, Encoding Encoding)> ReloadTextFileAsync(string path, string encodingName)
+    {
+        // The fallback encoding must have no preamble so StreamReader detects the full BOM.
+        // A UTF-16 LE preamble would otherwise match the first two bytes of the UTF-32 LE BOM.
+        var fallback = encodingName switch
+        {
+            "gb18030" => Encoding.GetEncoding("GB18030"),
+            "big5" => Encoding.GetEncoding("Big5"),
+            "shift-jis" => Encoding.GetEncoding(932),
+            "utf-16le" => new UnicodeEncoding(bigEndian: false, byteOrderMark: false),
+            "utf-16be" => new UnicodeEncoding(bigEndian: true, byteOrderMark: false),
+            "utf-32le" => new UTF32Encoding(bigEndian: false, byteOrderMark: false),
+            "utf-32be" => new UTF32Encoding(bigEndian: true, byteOrderMark: false),
+            _ => new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
+        };
+
+        using var reader = new StreamReader(path, fallback, detectEncodingFromByteOrderMarks: true);
+        var text = await reader.ReadToEndAsync();
+        return (text, reader.CurrentEncoding);
+    }
+
     private static Encoding? GetEncoding(CjkEncodingDetector.EncodingKind kind)
     {
         return kind switch

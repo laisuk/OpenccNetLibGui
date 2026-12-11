@@ -1435,7 +1435,7 @@ public class LanguageSettingsService
   },
   ""punctuation"": true,
   ""convertFilename"": false,
-  ""autoDetectCjkEncoding"": false,
+  ""autoDetectCjkEncoding"": true,
   ""extendUnicodeCompat"": true,
   ""deTofuLevel"": ""B"",
   ""dictionary"": ""default"",

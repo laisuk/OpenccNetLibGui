@@ -1396,24 +1396,7 @@ public class MainWindowViewModel : ViewModelBase
 
         UpdateEncodeInfo(Opencc.ZhoCheck(result.Text ?? ""));
 
-        var displayName = Path.GetFileName(result.Path);
-        // LblFileNameContent = displayName.Length > 50
-        //     ? $"{displayName[..25]}...{displayName[^15..]}"
-        //     : displayName;
-        LblFileNameContent = MiddleEllipsisFileName(displayName);
-    }
-
-    private static string MiddleEllipsisFileName(string? path, int maxLength = 50)
-    {
-        var fileName = Path.GetFileName(path);
-
-        if (string.IsNullOrEmpty(fileName) || fileName.Length <= maxLength)
-            return fileName ?? string.Empty;
-
-        const int head = 25;
-        const int tail = 15;
-
-        return StringUtils.MiddleEllipsis(fileName, maxLength, head, tail);
+        LblFileNameContent = Path.GetFileName(result.Path);
     }
 
     private async Task ReloadCurrentTextFileAsync(string encodingName)
@@ -1437,31 +1420,14 @@ public class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var encoding = encodingName switch
-            {
-                "utf-8" => Encoding.UTF8,
-                "gb18030" => Encoding.GetEncoding("GB18030"),
-                "big5" => Encoding.GetEncoding("Big5"),
-                "shift-jis" => Encoding.GetEncoding("shift_jis"),
-                "utf-16le" => Encoding.Unicode,
-                "utf-16be" => Encoding.BigEndianUnicode,
-                "utf-32le" => Encoding.UTF32,
-                "utf-32be" => new UTF32Encoding(bigEndian: true, byteOrderMark: true),
-                _ => Encoding.UTF8
-            };
-
-            using var reader = new StreamReader(
-                CurrentOpenFilename,
-                encoding,
-                detectEncodingFromByteOrderMarks: true);
-
-            var text = await reader.ReadToEndAsync();
+            var (text, actualEncoding) =
+                await FileOpenViewModel.ReloadTextFileAsync(CurrentOpenFilename, encodingName);
 
             if (encodingName is "utf-16le" or "utf-16be" or "utf-32le" or "utf-32be" &&
                 TextDisplaySafety.HasOversizedLogicalLine(text))
             {
                 LblStatusBarContent =
-                    $"Text decoded as {reader.CurrentEncoding.WebName} appears invalid: " +
+                    $"Text decoded as {actualEncoding.WebName} appears invalid: " +
                     "it contains an excessively long line. Try another encoding.";
                 return;
             }
@@ -1473,7 +1439,7 @@ public class MainWindowViewModel : ViewModelBase
             UpdateEncodeInfo(code);
 
             LblStatusBarContent =
-                $"Reloaded as {reader.CurrentEncoding.WebName}: {Path.GetFileName(CurrentOpenFilename)}";
+                $"Reloaded as {actualEncoding.WebName}: {Path.GetFileName(CurrentOpenFilename)}";
         }
         catch (Exception ex)
         {
@@ -2515,23 +2481,14 @@ public class MainWindowViewModel : ViewModelBase
 
     public string? LblFileNameContent
     {
-        get => TrimFileName(_lblFilenameContent);
+        get => _lblFilenameContent is null
+            ? null
+            : StringUtils.MiddleEllipsis(_lblFilenameContent, MaxFileNameDisplayLength);
         set
         {
             this.RaiseAndSetIfChanged(ref _lblFilenameContent, value);
             this.RaisePropertyChanged(nameof(OpenFileEncodingHint));
         }
-    }
-
-    private static string? TrimFileName(string? value)
-    {
-        if (string.IsNullOrEmpty(value) ||
-            value.Length <= MaxFileNameDisplayLength)
-        {
-            return value;
-        }
-
-        return value[..(MaxFileNameDisplayLength - 3)] + "...";
     }
 
     public string? OpenFileEncodingHint
